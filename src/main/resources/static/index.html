@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real Estate Management System</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RE</div>
+        <div class="brand-text">
+          <strong>EstateFlow</strong>
+          <span>AITM Bhatkal • CSE</span>
+        </div>
+      </div>
+
+      <nav aria-label="Primary">
+        <ul class="nav-list" id="nav-list">
+          <li><a class="nav-link" href="#dashboard" data-route="dashboard">Dashboard</a></li>
+          <li><a class="nav-link" href="#properties" data-route="properties">Properties</a></li>
+          <li><a class="nav-link" href="#customers" data-route="customers">Customers</a></li>
+          <li><a class="nav-link" href="#agents" data-route="agents">Agents &amp; Commission</a></li>
+          <li><a class="nav-link" href="#bookings" data-route="bookings">Bookings &amp; Sales</a></li>
+          <li><a class="nav-link" href="#rentals" data-route="rentals">Rentals</a></li>
+          <li><a class="nav-link" href="#payments" data-route="payments">Payments &amp; Balances</a></li>
+          <li><a class="nav-link" href="#reports" data-route="reports">Reports</a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <strong>Real Estate Management</strong><br>
+        Java + Plain JDBC + MySQL 8<br>
+        Anjuman Institute of Technology &amp; Management
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="menu-toggle" class="btn btn-outline btn-sm menu-toggle" aria-expanded="false" aria-controls="sidebar">
+            Menu
+          </button>
+          <h1 id="page-heading" class="page-heading">Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="user-chip" id="current-user-chip">Admin</span>
+          <button type="button" id="account-btn" class="btn btn-outline btn-sm">Account</button>
+          <button type="button" id="logout-btn" class="btn btn-danger btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <main id="app-content" class="content" tabindex="-1">
+        <div class="loading-state">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading workspace...</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Primary Entity / Workflow Form Modal -->
+  <dialog id="form-dialog" closedby="any" aria-labelledby="form-dialog-title">
+    <div class="dialog-head">
+      <h1 id="form-dialog-title">Form</h1>
+      <button type="button" id="form-dialog-close" class="btn btn-outline btn-sm" aria-label="Close dialog">Close</button>
+    </div>
+    <div id="form-dialog-body" class="dialog-body"></div>
+  </dialog>
+
+  <!-- Confirmation Modal -->
+  <dialog id="confirm-dialog" closedby="any" aria-labelledby="confirm-dialog-title">
+    <div class="dialog-head">
+      <h1 id="confirm-dialog-title">Confirm Action</h1>
+      <button type="button" id="confirm-dialog-close" class="btn btn-outline btn-sm" aria-label="Close dialog">Close</button>
+    </div>
+    <form method="dialog">
+      <div class="dialog-body">
+        <p id="confirm-dialog-message" style="margin: 0;"></p>
+      </div>
+      <div class="dialog-foot">
+        <button type="submit" value="cancel" class="btn btn-outline" autofocus>Cancel</button>
+        <button type="submit" value="confirm" id="confirm-dialog-ok" class="btn btn-danger">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Account Settings Modal (Change Password & Register Admin) -->
+  <dialog id="account-dialog" closedby="any" aria-labelledby="account-dialog-title">
+    <div class="dialog-head">
+      <h1 id="account-dialog-title">Admin Account Settings</h1>
+      <button type="button" id="account-dialog-close" class="btn btn-outline btn-sm" aria-label="Close dialog">Close</button>
+    </div>
+    <div class="dialog-body">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn" role="tab" id="tab-change-pw" aria-selected="true">Change Password</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-register-admin" aria-selected="false">Register New Admin</button>
+      </div>
+
+      <form id="change-pw-form" novalidate>
+        <div class="field">
+          <label for="cur-pw">Current Password <span aria-hidden="true">*</span></label>
+          <input type="password" id="cur-pw" name="currentPassword" autocomplete="current-password" required>
+        </div>
+        <div class="field">
+          <label for="new-pw">New Password (min 6 chars) <span aria-hidden="true">*</span></label>
+          <input type="password" id="new-pw" name="newPassword" autocomplete="new-password" minlength="6" required>
+        </div>
+        <div class="dialog-foot" style="padding-inline: 0; background: transparent; border: 0;">
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </div>
+      </form>
+
+      <form id="register-admin-form" novalidate hidden>
+        <div class="field">
+          <label for="reg-user">New Admin Username <span aria-hidden="true">*</span></label>
+          <input type="text" id="reg-user" name="username" minlength="3" maxlength="50" pattern="[a-zA-Z0-9_]+" required>
+          <span class="hint">3–50 letters, numbers, or underscores.</span>
+        </div>
+        <div class="field">
+          <label for="reg-pw">Password (min 6 chars) <span aria-hidden="true">*</span></label>
+          <input type="password" id="reg-pw" name="password" autocomplete="new-password" minlength="6" required>
+        </div>
+        <div class="dialog-foot" style="padding-inline: 0; background: transparent; border: 0;">
+          <button type="submit" class="btn btn-teal">Register Admin</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="toast-container" class="toast-container" popover="manual" aria-live="polite" aria-atomic="true"></div>
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

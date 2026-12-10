@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login — Real Estate Management System</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="login-header">
+      <div class="brand-mark" aria-hidden="true">RE</div>
+      <h1>Real Estate Management</h1>
+      <p>AITM Bhatkal • Dept. of CSE</p>
+    </div>
+
+    <div id="login-alert" class="alert-banner" role="alert" hidden></div>
+
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="username">Admin Username <span aria-hidden="true">*</span></label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          autocomplete="username"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+          data-error="username-error"
+          enterkeyhint="next"
+          autofocus
+        >
+        <div id="username-error" class="error-msg">Please enter your admin username.</div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password <span aria-hidden="true">*</span></label>
+        <div class="password-wrap">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            autocomplete="current-password"
+            required
+            data-error="password-error"
+            enterkeyhint="done"
+          >
+          <button
+            type="button"
+            id="toggle-password"
+            class="password-toggle"
+            aria-pressed="false"
+            aria-label="Show password"
+          >Show</button>
+        </div>
+        <div id="password-error" class="error-msg">Please enter your password.</div>
+      </div>
+
+      <button type="submit" id="login-submit" class="btn btn-primary" style="width: 100%;">
+        Sign In
+      </button>
+    </form>
+
+    <div class="login-demo-note">
+      Default Admin: <code>admin</code> / <code>Admin@123</code>
+    </div>
+  </main>
+
+  <script type="module">
+    const form = document.getElementById('login-form');
+    const alertBox = document.getElementById('login-alert');
+    const submitBtn = document.getElementById('login-submit');
+    const toggleBtn = document.getElementById('toggle-password');
+    const passwordInput = document.getElementById('password');
+
+    toggleBtn.addEventListener('click', () => {
+      const showing = passwordInput.type === 'text';
+      passwordInput.type = showing ? 'password' : 'text';
+      toggleBtn.setAttribute('aria-pressed', String(!showing));
+      toggleBtn.textContent = showing ? 'Show' : 'Hide';
+      toggleBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    });
+
+    const syncField = (el) => {
+      if (!el.matches?.('input')) return;
+      const isInvalid = el.matches(':user-invalid') || el.classList.contains('user-invalid-fallback');
+      el.setAttribute('aria-invalid', String(isInvalid));
+    };
+
+    form.querySelectorAll('input').forEach((el) => {
+      el.setAttribute('aria-invalid', 'false');
+      el.addEventListener('blur', () => {
+        if (!CSS.supports('selector(:user-invalid)')) {
+          el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+        }
+        syncField(el);
+      });
+      el.addEventListener('input', () => {
+        if (!CSS.supports('selector(:user-invalid)') && el.classList.contains('user-invalid-fallback')) {
+          el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+        }
+        syncField(el);
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.hidden = true;
+
+      if (!form.checkValidity()) {
+        form.querySelectorAll('input').forEach((el) => {
+          if (!el.validity.valid) {
+            el.classList.add('user-invalid-fallback');
+            el.setAttribute('aria-invalid', 'true');
+          }
+        });
+        const firstInvalid = form.querySelector(':invalid');
+        firstInvalid?.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value.trim(),
+            password: passwordInput.value
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'Login failed');
+        }
+        window.location.href = '/index.html';
+      } catch (err) {
+        alertBox.textContent = err.message;
+        alertBox.hidden = false;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In';
+      }
+    });
+  </script>
+</body>
+</html>
