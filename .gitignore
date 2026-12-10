@@ -1,0 +1,29 @@
+# Maven build output
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# Local configuration & secrets (never commit credentials)
+application-local.properties
+src/main/resources/application-local.properties
+.env
+.env.*
+
+# Logs
+*.log
+logs/
+
+# IDE & OS files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+nbactions.xml
+nb-configuration.xml
+.DS_Store
+Thumbs.db

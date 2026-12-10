@@ -1,0 +1,6 @@
+# Copy this file to application-local.properties (in project root or src/main/resources/)
+# and fill in your local MySQL credentials. Do NOT commit application-local.properties.
+
+app.db.url=jdbc:mysql://localhost:3306/real_estate_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+app.db.username=your_mysql_username
+app.db.password=your_mysql_password
