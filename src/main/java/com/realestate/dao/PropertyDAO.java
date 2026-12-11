@@ -102,8 +102,8 @@ public class PropertyDAO {
 
         try (Connection conn = dbConnection.getConnection()) {
             ensureAgentExists(conn, property.getAgentId());
-            String sql = "INSERT INTO properties (type, location, price, area, bedrooms, description, listing_type, status, agent_id) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO properties (type, location, price, area, bedrooms, description, image_url, listing_type, status, agent_id) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             int id = Db.executeInsert(conn, sql,
                     property.getType().trim(),
                     property.getLocation().trim(),
@@ -111,6 +111,7 @@ public class PropertyDAO {
                     property.getArea(),
                     property.getBedrooms(),
                     property.getDescription() != null ? property.getDescription().trim() : "",
+                    resolveImageUrl(property.getImageUrl(), property.getType()),
                     listingType,
                     status,
                     property.getAgentId());
@@ -134,7 +135,7 @@ public class PropertyDAO {
         try (Connection conn = dbConnection.getConnection()) {
             ensureAgentExists(conn, property.getAgentId());
             String sql = "UPDATE properties SET type = ?, location = ?, price = ?, area = ?, bedrooms = ?, " +
-                    "description = ?, listing_type = ?, status = ?, agent_id = ? WHERE property_id = ?";
+                    "description = ?, image_url = ?, listing_type = ?, status = ?, agent_id = ? WHERE property_id = ?";
             Db.executeUpdate(conn, sql,
                     property.getType().trim(),
                     property.getLocation().trim(),
@@ -142,6 +143,7 @@ public class PropertyDAO {
                     property.getArea(),
                     property.getBedrooms(),
                     property.getDescription() != null ? property.getDescription().trim() : "",
+                    resolveImageUrl(property.getImageUrl(), property.getType()),
                     listingType,
                     status,
                     property.getAgentId(),
@@ -215,6 +217,28 @@ public class PropertyDAO {
                 && !VALID_STATUSES.contains(p.getStatus().trim().toUpperCase())) {
             throw AppException.badRequest("Invalid property status");
         }
+        if (p.getImageUrl() != null && !p.getImageUrl().isBlank()) {
+            String url = p.getImageUrl().trim();
+            if (url.length() > 500) {
+                throw AppException.badRequest("Image URL must be 500 characters or fewer");
+            }
+            if (!(url.startsWith("/") || url.startsWith("http://") || url.startsWith("https://"))) {
+                throw AppException.badRequest("Image URL must start with /, http://, or https://");
+            }
+        }
+    }
+
+    private static String resolveImageUrl(String imageUrl, String type) {
+        if (imageUrl != null && !imageUrl.isBlank()) {
+            return imageUrl.trim();
+        }
+        String t = type == null ? "" : type.trim().toLowerCase();
+        return switch (t) {
+            case "villa" -> "/images/properties/villa.jpg";
+            case "plot" -> "/images/properties/plot.jpg";
+            case "shop", "commercial" -> "/images/properties/shop.jpg";
+            default -> "/images/properties/flat.jpg";
+        };
     }
 
     static Property mapProperty(ResultSet rs) throws SQLException {
@@ -226,6 +250,7 @@ public class PropertyDAO {
         p.setArea(rs.getBigDecimal("area"));
         p.setBedrooms(rs.getInt("bedrooms"));
         p.setDescription(rs.getString("description"));
+        p.setImageUrl(resolveImageUrl(rs.getString("image_url"), p.getType()));
         p.setListingType(rs.getString("listing_type"));
         p.setStatus(rs.getString("status"));
         p.setAgentId(rs.getInt("agent_id"));

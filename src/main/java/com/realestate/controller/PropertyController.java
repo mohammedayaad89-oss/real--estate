@@ -2,17 +2,30 @@ package com.realestate.controller;
 
 import com.realestate.dao.PropertyDAO;
 import com.realestate.model.Property;
+import com.realestate.util.AppException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/properties")
 public class PropertyController {
+
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of("jpg", "jpeg", "png", "webp");
+    private static final long MAX_IMAGE_BYTES = 5L * 1024 * 1024;
+    private static final Path UPLOAD_DIR = Paths.get("uploads", "properties");
 
     private final PropertyDAO propertyDAO;
 
@@ -41,6 +54,32 @@ public class PropertyController {
     @PostMapping
     public ResponseEntity<Property> create(@RequestBody Property property) {
         return ResponseEntity.status(HttpStatus.CREATED).body(propertyDAO.create(property));
+    }
+
+    @PostMapping("/upload-image")
+    public Map<String, String> uploadImage(@RequestParam("file") MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw AppException.badRequest("Please choose an image file to upload");
+        }
+        if (file.getSize() > MAX_IMAGE_BYTES) {
+            throw AppException.badRequest("Image file must be 5 MB or smaller");
+        }
+        String original = file.getOriginalFilename() != null ? file.getOriginalFilename() : "";
+        int dot = original.lastIndexOf('.');
+        String ext = dot >= 0 ? original.substring(dot + 1).toLowerCase() : "";
+        if (!ALLOWED_EXTENSIONS.contains(ext)) {
+            throw AppException.badRequest("Only JPG, PNG, and WebP images are supported");
+        }
+
+        try {
+            Files.createDirectories(UPLOAD_DIR);
+            String filename = UUID.randomUUID() + "." + ext;
+            Path target = UPLOAD_DIR.resolve(filename);
+            Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+            return Map.of("imageUrl", "/uploads/properties/" + filename);
+        } catch (IOException e) {
+            throw AppException.internal("Failed to store uploaded image", e);
+        }
     }
 
     @PutMapping("/{id}")

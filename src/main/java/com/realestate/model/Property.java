@@ -10,6 +10,7 @@ public class Property {
     private BigDecimal area;
     private int bedrooms;
     private String description;
+    private String imageUrl;
     private String listingType; // SALE, RENT
     private String status;      // AVAILABLE, BOOKED, SOLD, RENTED
     private int agentId;
@@ -74,6 +75,14 @@ public class Property {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public String getListingType() {

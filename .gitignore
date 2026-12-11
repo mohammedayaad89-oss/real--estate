@@ -12,9 +12,10 @@ src/main/resources/application-local.properties
 .env
 .env.*
 
-# Logs
+# Logs & runtime uploads
 *.log
 logs/
+uploads/
 
 # IDE & OS files
 .idea/

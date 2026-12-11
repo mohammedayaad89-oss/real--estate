@@ -160,4 +160,21 @@ class BusinessRulesTest {
             assertEquals(0, count);
         }
     }
+
+    @Test
+    void propertyDefaultsAndValidatesImageUrl() {
+        Property villa = new Property();
+        villa.setType("Villa");
+        villa.setLocation("Bhatkal Coast");
+        villa.setPrice(new BigDecimal("6500000.00"));
+        villa.setArea(new BigDecimal("2100.00"));
+        villa.setBedrooms(3);
+        villa.setListingType("SALE");
+        villa.setAgentId(1);
+        Property created = propertyDAO.create(villa);
+        assertEquals("/images/properties/villa.jpg", created.getImageUrl());
+
+        villa.setImageUrl("javascript:alert(1)");
+        assertThrows(AppException.class, () -> propertyDAO.create(villa));
+    }
 }

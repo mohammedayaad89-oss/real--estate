@@ -366,45 +366,61 @@ async function renderProperties(filters = {}) {
   `;
 
   const resultsEl = document.getElementById('properties-results');
+  const defaultImg = (type) => {
+    const t = String(type || '').toLowerCase();
+    if (t === 'villa') return '/images/properties/villa.jpg';
+    if (t === 'plot') return '/images/properties/plot.jpg';
+    if (t === 'shop' || t === 'commercial') return '/images/properties/shop.jpg';
+    return '/images/properties/flat.jpg';
+  };
+
   if (properties.length === 0) {
     resultsEl.innerHTML = `<div class="card"><div class="empty-state">No properties match your filters.</div></div>`;
   } else if (propertyViewMode === 'grid') {
-    resultsEl.innerHTML = `<div class="property-grid">${properties.map((p) => `
+    resultsEl.innerHTML = `<div class="property-grid">${properties.map((p) => {
+      const imgSrc = p.imageUrl || defaultImg(p.type);
+      const fallbackSrc = defaultImg(p.type);
+      return `
       <article class="property-card">
-        <div>
-          <div class="property-card-top">
-            <div>
-              <h2 class="property-title">#${esc(p.propertyId)} • ${esc(p.type)}</h2>
-              <div class="property-loc">${esc(p.location)}</div>
-            </div>
-            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-              ${badge(p.status)}
-              ${badge(p.listingType)}
-            </div>
+        <div class="property-media">
+          <img src="${esc(imgSrc)}" alt="${esc(p.type)} in ${esc(p.location)}" loading="lazy" data-fallback="${esc(fallbackSrc)}">
+          <div class="property-badges-overlay">
+            ${badge(p.status)}
+            ${badge(p.listingType)}
           </div>
-          <div class="property-price" style="margin-block:0.6rem 0.4rem;">
-            ${esc(formatINR(p.price))}${p.listingType === 'RENT' ? ' <small style="font-size:0.75rem;color:#475569;">/mo</small>' : ''}
-          </div>
-          <div class="property-meta">
-            <span>${esc(p.area)} sq.ft</span>
-            <span>${esc(p.bedrooms)} Beds</span>
-            <span>Agent: ${esc(p.agentName)}</span>
-          </div>
-          <p class="property-desc" style="margin-block-start:0.5rem;">${esc(p.description || 'No description provided.')}</p>
         </div>
-        <div class="property-actions">
-          <button type="button" class="btn btn-outline btn-sm edit-prop-btn" data-id="${p.propertyId}">Edit</button>
-          <button type="button" class="btn btn-outline btn-sm status-prop-btn" data-id="${p.propertyId}">Status</button>
-          ${p.status === 'AVAILABLE' && p.listingType === 'SALE'
-            ? `<button type="button" class="btn btn-accent btn-sm quick-book-btn" data-id="${p.propertyId}">Book</button>`
-            : ''}
-          ${p.status === 'AVAILABLE' && p.listingType === 'RENT'
-            ? `<button type="button" class="btn btn-teal btn-sm quick-rent-btn" data-id="${p.propertyId}">Rent</button>`
-            : ''}
-          <button type="button" class="btn btn-danger btn-sm del-prop-btn" data-id="${p.propertyId}">Delete</button>
+        <div class="property-body">
+          <div>
+            <div class="property-card-top">
+              <div>
+                <h2 class="property-title">#${esc(p.propertyId)} • ${esc(p.type)}</h2>
+                <div class="property-loc">${esc(p.location)}</div>
+              </div>
+            </div>
+            <div class="property-price" style="margin-block:0.6rem 0.4rem;">
+              ${esc(formatINR(p.price))}${p.listingType === 'RENT' ? ' <small style="font-size:0.75rem;color:#475569;">/mo</small>' : ''}
+            </div>
+            <div class="property-meta">
+              <span>${esc(p.area)} sq.ft</span>
+              <span>${esc(p.bedrooms)} Beds</span>
+              <span>Agent: ${esc(p.agentName)}</span>
+            </div>
+            <p class="property-desc" style="margin-block-start:0.5rem;">${esc(p.description || 'No description provided.')}</p>
+          </div>
+          <div class="property-actions">
+            <button type="button" class="btn btn-outline btn-sm edit-prop-btn" data-id="${p.propertyId}">Edit</button>
+            <button type="button" class="btn btn-outline btn-sm status-prop-btn" data-id="${p.propertyId}">Status</button>
+            ${p.status === 'AVAILABLE' && p.listingType === 'SALE'
+              ? `<button type="button" class="btn btn-accent btn-sm quick-book-btn" data-id="${p.propertyId}">Book</button>`
+              : ''}
+            ${p.status === 'AVAILABLE' && p.listingType === 'RENT'
+              ? `<button type="button" class="btn btn-teal btn-sm quick-rent-btn" data-id="${p.propertyId}">Rent</button>`
+              : ''}
+            <button type="button" class="btn btn-danger btn-sm del-prop-btn" data-id="${p.propertyId}">Delete</button>
+          </div>
         </div>
       </article>
-    `).join('')}</div>`;
+    `; }).join('')}</div>`;
   } else {
     resultsEl.innerHTML = `
       <div class="card">
@@ -412,14 +428,18 @@ async function renderProperties(filters = {}) {
           <table class="data-table">
             <thead>
               <tr>
-                <th>ID</th><th>Type</th><th>Location</th><th>Listing</th><th>Price</th>
+                <th>ID</th><th>Photo</th><th>Type</th><th>Location</th><th>Listing</th><th>Price</th>
                 <th>Area (sq.ft)</th><th>Beds</th><th>Agent</th><th>Status</th><th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              ${properties.map((p) => `
+              ${properties.map((p) => {
+                const imgSrc = p.imageUrl || defaultImg(p.type);
+                const fallbackSrc = defaultImg(p.type);
+                return `
                 <tr>
                   <td data-label="ID">#${esc(p.propertyId)}</td>
+                  <td data-label="Photo"><img class="property-thumb" src="${esc(imgSrc)}" alt="${esc(p.type)}" loading="lazy" data-fallback="${esc(fallbackSrc)}"></td>
                   <td data-label="Type">${esc(p.type)}</td>
                   <td data-label="Location">${esc(p.location)}</td>
                   <td data-label="Listing">${badge(p.listingType)}</td>
@@ -436,12 +456,20 @@ async function renderProperties(filters = {}) {
                     </div>
                   </td>
                 </tr>
-              `).join('')}
+              `; }).join('')}
             </tbody>
           </table>
         </div>
       </div>`;
   }
+
+  resultsEl.querySelectorAll('img[data-fallback]').forEach((img) => {
+    img.addEventListener('error', () => {
+      if (img.dataset.fallback && img.getAttribute('src') !== img.dataset.fallback) {
+        img.src = img.dataset.fallback;
+      }
+    }, { once: true });
+  });
 
   document.getElementById('view-grid-btn').addEventListener('click', () => {
     propertyViewMode = 'grid';
@@ -494,6 +522,15 @@ async function renderProperties(filters = {}) {
 
 function openPropertyModal(prop, agents, filters) {
   const isEdit = Boolean(prop);
+  const typeImg = (t) => {
+    const k = String(t || '').toLowerCase();
+    if (k === 'villa') return '/images/properties/villa.jpg';
+    if (k === 'plot') return '/images/properties/plot.jpg';
+    if (k === 'shop' || k === 'commercial') return '/images/properties/shop.jpg';
+    return '/images/properties/flat.jpg';
+  };
+  const initialImg = prop?.imageUrl || typeImg(prop?.type || 'Flat');
+
   openFormModal({
     title: isEdit ? `Edit Property #${prop.propertyId}` : 'Add New Property',
     html: `
@@ -542,6 +579,20 @@ function openPropertyModal(prop, agents, filters) {
           </select>
         </div>
         <div class="field">
+          <label for="p-image-url">Property Image</label>
+          <div class="image-preview-box">
+            <img id="p-image-preview" src="${esc(initialImg)}" alt="Property preview">
+            <div style="flex:1;min-width:0;">
+              <input type="text" id="p-image-url" name="imageUrl" value="${esc(prop?.imageUrl || '')}" placeholder="Leave blank for default type image or paste URL">
+              <div style="margin-top:0.5rem;">
+                <label for="p-image-file" class="btn btn-outline btn-sm" style="cursor:pointer;">Upload Photo (JPG/PNG/WebP)</label>
+                <input type="file" id="p-image-file" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
+                <span id="p-upload-status" class="hint" style="margin-inline-start:0.5rem;"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="field">
           <label for="p-desc">Description</label>
           <textarea id="p-desc" name="description" placeholder="Key highlights, amenities...">${esc(prop?.description || '')}</textarea>
         </div>
@@ -550,6 +601,47 @@ function openPropertyModal(prop, agents, filters) {
         </div>
       </form>
     `,
+    onMount: (body) => {
+      const typeSel = body.querySelector('#p-type');
+      const urlInput = body.querySelector('#p-image-url');
+      const fileInput = body.querySelector('#p-image-file');
+      const preview = body.querySelector('#p-image-preview');
+      const uploadStatus = body.querySelector('#p-upload-status');
+
+      const updatePreview = () => {
+        const val = urlInput.value.trim();
+        preview.src = val || typeImg(typeSel.value);
+      };
+
+      preview.addEventListener('error', () => {
+        preview.src = typeImg(typeSel.value);
+      });
+      typeSel.addEventListener('change', updatePreview);
+      urlInput.addEventListener('input', updatePreview);
+
+      fileInput.addEventListener('change', async () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        uploadStatus.textContent = 'Uploading...';
+        try {
+          const fd = new FormData();
+          fd.append('file', file);
+          const res = await fetch('/api/properties/upload-image', {
+            method: 'POST',
+            credentials: 'same-origin',
+            body: fd
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || 'Upload failed');
+          urlInput.value = data.imageUrl;
+          updatePreview();
+          uploadStatus.textContent = 'Uploaded';
+        } catch (err) {
+          uploadStatus.textContent = '';
+          showToast(err.message, 'error');
+        }
+      });
+    },
     onSubmit: async (fd) => {
       const payload = {
         type: fd.get('type'),
@@ -559,6 +651,7 @@ function openPropertyModal(prop, agents, filters) {
         area: Number(fd.get('area')),
         bedrooms: Number(fd.get('bedrooms')),
         agentId: Number(fd.get('agentId')),
+        imageUrl: (fd.get('imageUrl') || '').trim(),
         description: fd.get('description'),
         status: prop ? prop.status : 'AVAILABLE'
       };

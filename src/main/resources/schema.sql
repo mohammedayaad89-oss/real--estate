@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS properties (
     area DECIMAL(10,2) NOT NULL,
     bedrooms INT NOT NULL DEFAULT 0,
     description TEXT,
+    image_url VARCHAR(500),
     listing_type VARCHAR(10) NOT NULL,
     status VARCHAR(15) NOT NULL DEFAULT 'AVAILABLE',
     agent_id INT NOT NULL,
