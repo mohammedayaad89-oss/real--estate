@@ -48,43 +48,45 @@ A full-stack Java web application for managing properties, customers, agents, bo
 ## Architecture & Package Structure
 
 ```text
-src/main/java/com/realestate/
-├── RealEstateApplication.java          # Spring Boot entry point
-├── config/
-│   ├── AuthInterceptor.java            # Enforces HttpSession auth on /api/**
-│   ├── WebConfig.java                  # Registers AuthInterceptor
-│   └── GlobalExceptionHandler.java     # Clean JSON error responses
-├── controller/                         # Thin REST controllers calling DAOs
-│   ├── AuthController.java
-│   ├── PropertyController.java
-│   ├── CustomerController.java
-│   ├── AgentController.java
-│   ├── BookingController.java
-│   ├── RentalController.java
-│   ├── PaymentController.java
-│   └── ReportController.java
-├── dao/                                # All SQL (PreparedStatement) & business rules
-│   ├── AdminDAO.java
-│   ├── PropertyDAO.java
-│   ├── CustomerDAO.java
-│   ├── AgentDAO.java
-│   ├── BookingDAO.java
-│   ├── RentalDAO.java
-│   ├── PaymentDAO.java
-│   └── ReportDAO.java
-├── model/                              # Domain POJOs
-│   ├── Admin.java
-│   ├── Agent.java
-│   ├── Booking.java
-│   ├── Customer.java
-│   ├── Payment.java
-│   ├── Property.java
-│   └── Rental.java
-└── util/
-    ├── DBConnection.java               # Plain JDBC DriverManager connection provider
-    ├── Db.java                         # Reusable query/insert/update & transaction helpers
-    ├── PasswordUtil.java               # Salted SHA-256 hashing & verification
-    └── AppException.java               # Domain/HTTP status exception
+backend/
+├── README.md                           # Java backend overview
+└── java/com/realestate/
+    ├── RealEstateApplication.java      # Spring Boot entry point
+    ├── config/
+    │   ├── AuthInterceptor.java        # Enforces HttpSession auth on /api/**
+    │   ├── WebConfig.java              # Registers AuthInterceptor & /uploads/**
+    │   └── GlobalExceptionHandler.java # Clean JSON error responses
+    ├── controller/                     # Thin REST controllers calling DAOs
+    │   ├── AuthController.java
+    │   ├── PropertyController.java
+    │   ├── CustomerController.java
+    │   ├── AgentController.java
+    │   ├── BookingController.java
+    │   ├── RentalController.java
+    │   ├── PaymentController.java
+    │   └── ReportController.java
+    ├── dao/                            # All SQL (PreparedStatement) & business rules
+    │   ├── AdminDAO.java
+    │   ├── PropertyDAO.java
+    │   ├── CustomerDAO.java
+    │   ├── AgentDAO.java
+    │   ├── BookingDAO.java
+    │   ├── RentalDAO.java
+    │   ├── PaymentDAO.java
+    │   └── ReportDAO.java
+    ├── model/                          # Domain POJOs
+    │   ├── Admin.java
+    │   ├── Agent.java
+    │   ├── Booking.java
+    │   ├── Customer.java
+    │   ├── Payment.java
+    │   ├── Property.java
+    │   └── Rental.java
+    └── util/
+        ├── DBConnection.java           # Plain JDBC DriverManager connection provider
+        ├── Db.java                     # Reusable query/insert/update & transaction helpers
+        ├── PasswordUtil.java           # Salted SHA-256 hashing & verification
+        └── AppException.java           # Domain/HTTP status exception
 
 src/main/resources/
 ├── application.properties              # Primary config (env vars / application-local.properties)
